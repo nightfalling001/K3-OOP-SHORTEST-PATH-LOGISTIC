@@ -5,9 +5,9 @@ Implementasi aplikasi manajemen logistik berbasis terminal (CLI) menggunakan Pyt
 - **Mata Kuliah**: Pemrograman Berorientasi Objek
 - **Program Studi**: Informatika, Universitas Jambi (Kelompok 3 — Kelas R-001)
 - **Anggota Kelompok**:
-  1. **Sebastian Muhtadi** (F1E325053) — Modul `routing/`
-  2. **Alfredo Nobel Tambunan** (F1E325059) — Modul `models/pengguna.py`, `exceptions.py`, `storage/`, `services/`, `app.py`
-  3. **Nandhita Novelie Mykella** (F1E325040) — Modul `models/paket.py`, `models/armada.py`, `models/pengiriman.py`
+  1. **Sebastian Muhtadi** (F1E325053) — Modul `routing/`,`models/pengiriman.py``storage/`,`app.py`
+  2. **Alfredo Nobel Tambunan** (F1E325059) — Modul `models/pengguna.py`, `exceptions.py`, , `services/`, `app.py`
+  3. **Nandhita Novelie Mykella** (F1E325040) — Modul `models/paket.py`, `models/armada.py`
 
 ---
 
