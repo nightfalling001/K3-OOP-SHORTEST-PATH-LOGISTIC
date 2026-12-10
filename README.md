@@ -56,7 +56,7 @@ Pastikan menggunakan **Python 3.10+** (tanpa dependensi pustaka eksternal — mu
 
 1. Masuk ke direktori proyek:
    ```bash
-   cd /Users/sebastian/.gemini/antigravity/scratch/proyek_logistik_oop
+   cd /Users/
    ```
 
 2. Jalankan aplikasi CLI:
