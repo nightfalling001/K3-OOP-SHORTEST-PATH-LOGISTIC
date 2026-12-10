@@ -1,0 +1,4 @@
+id_armada,jenis_armada,plat_nomor,kapasitas_maks_kg,muatan_saat_ini_kg,biaya_per_km
+ARM-01,MotorKurir,BH 4120 XY,20.0,0.0,1500
+ARM-02,MobilBox,BH 8891 AB,500.0,120.5,3500
+ARM-03,TrukKargo,BH 9012 CD,2500.0,400.0,6000
