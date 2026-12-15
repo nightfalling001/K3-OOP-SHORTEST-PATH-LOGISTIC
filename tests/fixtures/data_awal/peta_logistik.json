@@ -1,0 +1,17 @@
+{
+  "lokasi": [
+    { "id_lokasi": "G1", "nama_lokasi": "Gudang Pusat", "tipe_lokasi": "Gudang" },
+    { "id_lokasi": "H1", "nama_lokasi": "Hub Utara", "tipe_lokasi": "Hub" },
+    { "id_lokasi": "H2", "nama_lokasi": "Hub Selatan", "tipe_lokasi": "Hub" },
+    { "id_lokasi": "T1", "nama_lokasi": "Titik Tujuan A", "tipe_lokasi": "Tujuan" },
+    { "id_lokasi": "T2", "nama_lokasi": "Titik Tujuan B", "tipe_lokasi": "Tujuan" }
+  ],
+  "jalur": [
+    { "id_asal": "G1", "id_tujuan": "H1", "jarak_km": 4.5, "waktu_menit": 12.0, "faktor_kemacetan": 1.3, "aktif": true },
+    { "id_asal": "H1", "id_tujuan": "T1", "jarak_km": 7.0, "waktu_menit": 12.4, "faktor_kemacetan": 1.0, "aktif": true },
+    { "id_asal": "G1", "id_tujuan": "H2", "jarak_km": 3.0, "waktu_menit": 10.0, "faktor_kemacetan": 2.5, "aktif": true },
+    { "id_asal": "H2", "id_tujuan": "T1", "jarak_km": 6.0, "waktu_menit": 15.0, "faktor_kemacetan": 1.5, "aktif": true },
+    { "id_asal": "H1", "id_tujuan": "T2", "jarak_km": 5.0, "waktu_menit": 9.0, "faktor_kemacetan": 1.0, "aktif": true },
+    { "id_asal": "H2", "id_tujuan": "T2", "jarak_km": 8.0, "waktu_menit": 14.0, "faktor_kemacetan": 1.2, "aktif": true }
+  ]
+}

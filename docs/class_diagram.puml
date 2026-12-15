@@ -1,0 +1,390 @@
+@startuml class_diagram
+skinparam dpi 200
+scale max 3900 width
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 10
+skinparam nodesep 95
+skinparam ranksep 65
+skinparam packagePadding 16
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 11
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.3
+skinparam ClassBorderColor #1B3A5C
+skinparam ClassBorderThickness 1.3
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #1E4E79
+skinparam ClassFontColor #FFFFFF
+skinparam ClassFontStyle bold
+skinparam ClassStereotypeFontColor #DCE8F5
+skinparam PackageBorderColor #8FA6BF
+skinparam PackageBackgroundColor #F8FAFC
+skinparam PackageFontColor #1E4E79
+skinparam LegendBackgroundColor #F8FAFC
+skinparam LegendBorderColor #8FA6BF
+skinparam NoteBackgroundColor #FFF9EC
+skinparam NoteBorderColor #C99A2E
+hide circle
+hide empty members
+
+title <size:15><b>UML CLASS DIAGRAM (PYTHON) — SISTEM MANAJEMEN LOGISTIK, RUTE TERPENDEK & 2 AKTOR</b></size>
+
+package "app" {
+  class AplikasiCLI <<presentation / CLI>> {
+    # _manajer : ManajerLogistik
+    # _menu_admin : dict
+    # _menu_pelanggan : dict
+    --
+    + input_paket_dan_rute() : tuple
+    + menu_simulasi() : None
+    + menu_buat_pengiriman(atas_nama: bool) : None
+    + menu_lacak() : None
+    + menu_riwayat() : None
+    + menu_perbarui_status() : None
+    + menu_kelola_peta() : None
+    + menu_strategi() : None
+    + menu_armada() : None
+    + jalankan_menu(menu: dict) : None
+    + jalankan() : None
+  }
+}
+
+package "services" {
+  class ManajerLogistik <<service / facade>> {
+    + peringatan_data : list[str]
+    # _penyimpanan : PenyimpananData
+    # _daftar_pengguna : dict[str, Pengguna]
+    # _pengguna_aktif : Pengguna | None
+    # _peta : PetaLogistik
+    # _daftar_armada : list[Armada]
+    # _daftar_pengiriman : dict[str, Pengiriman]
+    # _strategi_rute : StrategiRute
+    --
+    + login(username: str, password: str) : Pengguna
+    + logout() : None
+    + daftar_pelanggan(user, pw, nama, alamat, hp) : Pelanggan
+    + get_pengguna_aktif() : Pengguna | None
+    + cek_akses(izin: str) : None
+    + atur_strategi_rute(strategi: StrategiRute) : None
+    + get_nama_strategi() : str
+    + simulasi_rute_ongkir(jenis, berat, asal, tujuan) : tuple
+    + buat_pengiriman(jenis, berat, asal, tujuan, id_plg=None) : Pengiriman
+    + pilih_armada_tersedia(paket: Paket) : Armada
+    + lacak_resi(nomor_resi: str) : Pengiriman
+    + lihat_riwayat() : list[Pengiriman]
+    + perbarui_status_pengiriman(resi: str, status: str) : Pengiriman
+    + tambah_lokasi(id_lokasi, nama, tipe) : None
+    + tambah_jalur(asal, tujuan, km, menit, macet=1.0) : None
+    + ubah_status_jalur(asal: str, tujuan: str, aktif: bool) : None
+    + ubah_faktor_kemacetan(asal: str, tujuan: str, faktor: float) : None
+    + lihat_peta() : PetaLogistik
+    + lihat_armada() : list[Armada]
+    # _pilih_armada_tersedia(paket: Paket) : Armada
+  }
+}
+
+package "storage" {
+  class PenyimpananData <<storage>> {
+    # _path_pengguna : str
+    # _path_peta : str
+    # _path_armada : str
+    # _path_pengiriman : str
+    --
+    + muat_pengguna() : dict[str, Pengguna]
+    + simpan_pengguna(daftar) : None
+    + muat_peta() : PetaLogistik
+    + simpan_peta(peta) : None
+    + muat_armada() : list[Armada]
+    + simpan_armada(daftar) : None
+    + muat_pengiriman(armada) : dict[str, Pengiriman]
+    + simpan_pengiriman(daftar) : None
+    + validasi_referensi(pengguna, peta, pengiriman, armada=None) : list[str]
+    # {static} _tulis_csv(path, kolom, baris) : None  «atomic»
+    # {static} _tulis_json(path, data) : None  «atomic»
+  }
+}
+
+package "exceptions" {
+  class LogistikError <<Exception>>
+  class AutentikasiGagalError
+  class AksesDitolakError
+  class InputTidakValidError
+  class MuatanPenuhError
+  class ArmadaTidakSesuaiError
+  class RuteTidakDitemukanError
+}
+
+package "routing" {
+  interface StrategiRute <<ABC / Strategy>> {
+    + {abstract} cari_rute_terbaik(peta: PetaLogistik, id_asal: str, id_tujuan: str) : HasilRute
+    + {abstract} get_nama() : str
+  }
+  abstract class DijkstraDasar <<ABC / Template Method>> {
+    + cari_rute_terbaik(peta, id_asal, id_tujuan) : HasilRute  «template method»
+    # {abstract} _hitung_bobot(jalur: Jalur) : float  «hook method»
+    # _bangun_hasil(sebelumnya, id_asal, id_tujuan) : HasilRute
+  }
+  class DijkstraJarak {
+    # _hitung_bobot(jalur: Jalur) : float  «jarak_km»
+    + get_nama() : str
+  }
+  class DijkstraWaktu {
+    # _hitung_bobot(jalur: Jalur) : float  «waktu x kemacetan»
+    + get_nama() : str
+  }
+  class HasilRute <<hasil_rute.py>> {
+    # _strategi : str
+    # _urutan_lokasi : list[str]
+    # _total_jarak_km : float
+    # _total_waktu_menit : float
+    --
+    + tampilkan_lintasan() : str
+    + to_dict() : dict
+    + {static} from_dict(data: dict) : HasilRute
+  }
+  class PetaLogistik <<graph>> {
+    # _daftar_lokasi : dict[str, Lokasi]
+    # _daftar_jalur : dict[str, list[Jalur]]
+    --
+    + tambah_lokasi(lokasi: Lokasi) : None
+    + hapus_lokasi(id_lokasi: str) : None
+    + tambah_jalur(jalur: Jalur) : None
+    + hapus_jalur(asal: str, tujuan: str) : None
+    + ubah_status_jalur(asal: str, tujuan: str, aktif: bool) : None
+    + ubah_faktor_kemacetan(asal: str, tujuan: str, faktor: float) : None
+    + ambil_jalur_tetangga(id_lokasi: str) : list[Jalur]
+    + ada_lokasi(id_lokasi: str) : bool
+    + get_lokasi(id_lokasi: str) : Lokasi
+    + semua_lokasi() : list[Lokasi]
+    + semua_jalur() : list[Jalur]
+    + to_dict() : dict
+  }
+  class Lokasi {
+    + {static} TIPE_VALID : tuple[str, ...]
+    # _id_lokasi : str
+    # _nama_lokasi : str
+    # _tipe_lokasi : str
+    --
+    + to_dict() : dict
+  }
+  class Jalur {
+    # _id_asal : str
+    # _id_tujuan : str
+    # _jarak_km : float
+    # _waktu_menit : float
+    # _faktor_kemacetan : float
+    # _aktif : bool
+    --
+    + hitung_bobot_waktu() : float
+    + is_aktif() : bool
+    + set_aktif(status: bool) : None
+    + set_faktor_kemacetan(faktor_baru: float) : None
+    + to_dict() : dict
+  }
+}
+
+package "models" {
+  abstract class Pengguna <<ABC / abstract>> {
+    + {static} KELAS_PENGGUNA : dict[str, type[Pengguna]]
+    # _id_pengguna : str
+    # _username : str
+    # _password : str
+    # _nama_lengkap : str
+    --
+    + {static} buat(role, id, user, pw, nama, info) : Pengguna
+    + {static} {abstract} dari_info_tambahan(id, user, pw, nama, info) : Pengguna
+    + verifikasi_password(pw: str) : bool
+    + {abstract} get_role() : str
+    + {abstract} get_hak_akses() : list[str]
+    + {abstract} get_info_tambahan() : str
+    + to_dict() : dict
+  }
+  class AdminLogistik {
+    + {static} HAK_AKSES : list[str]
+    # _kode_admin : str
+    --
+    + {static} dari_info_tambahan(id, user, pw, nama, info) : AdminLogistik
+    + get_role() : str
+    + get_hak_akses() : list[str]
+    + get_info_tambahan() : str
+  }
+  class Pelanggan {
+    + {static} HAK_AKSES : list[str]
+    # _alamat : str
+    # _no_hp : str
+    --
+    + {static} dari_info_tambahan(id, user, pw, nama, info) : Pelanggan
+    + get_role() : str
+    + get_hak_akses() : list[str]
+    + get_info_tambahan() : str
+  }
+
+  class Pengiriman {
+    # _id_pengiriman : str
+    # _id_pelanggan : str
+    # _waktu_buat : str
+    # _paket : Paket
+    # _armada : Armada
+    # _id_asal : str
+    # _id_tujuan : str
+    # _hasil_rute : HasilRute
+    # _total_ongkir : float  «snapshot»
+    --
+    + {static} hitung_ongkir(paket: Paket, armada: Armada, jarak_km: float) : float
+    + hitung_total_ongkir() : float
+    + perbarui_status(status_baru: str) : None
+    + is_selesai() : bool
+    + milik(id_pelanggan: str) : bool
+    + to_dict() : dict
+  }
+
+  abstract class Paket <<ABC / abstract>> {
+    + {static} URUTAN_STATUS : list[str]
+    + {static} KELAS_PAKET : dict[str, type[Paket]]
+    # _nomor_resi : str
+    # _berat_kg : float
+    # _tarif_per_kg : float
+    # _status : str
+    --
+    + {static} buat(jenis, resi, berat, status="Menunggu") : Paket
+    + {abstract} hitung_biaya_dasar() : float
+    + {abstract} get_prioritas() : int
+    + is_fragile() : bool
+    + get_jenis() : str
+    + ubah_status(status_baru: str) : None
+    + kembalikan_status(status_lama: str) : None
+    + to_dict() : dict
+  }
+  class PaketReguler {
+    + {static} TARIF_PER_KG : float = 2500
+    --
+    + hitung_biaya_dasar() : float
+    + get_prioritas() : int  «1»
+  }
+  class PaketEkspres {
+    + {static} TARIF_PER_KG : float = 4000
+    + {static} BIAYA_PRIORITAS : float = 10000
+    # _biaya_prioritas : float = 10000
+    --
+    + hitung_biaya_dasar() : float
+    + get_prioritas() : int  «3»
+  }
+  class PaketFragile {
+    + {static} TARIF_PER_KG : float = 3000
+    + {static} BIAYA_ASURANSI : float = 7000
+    # _biaya_asuransi : float = 7000
+    --
+    + hitung_biaya_dasar() : float
+    + get_prioritas() : int  «2»
+    + is_fragile() : bool  «True»
+  }
+
+  abstract class Armada <<ABC / abstract>> {
+    + {static} KAPASITAS_DEFAULT_KG : float = 0
+    + {static} KELAS_ARMADA : dict[str, type[Armada]]
+    # _id_armada : str
+    # _plat_nomor : str
+    # _kapasitas_maks_kg : float
+    # _muatan_saat_ini_kg : float
+    # _biaya_per_km : float
+    --
+    + {static} buat(jenis, id, plat, biaya, maks, muatan) : Armada
+    + {abstract} hitung_biaya_operasional(jarak_km: float) : float
+    + {abstract} bisa_angkut_fragile() : bool
+    + muat_paket(paket: Paket) : None
+    + lepaskan_muatan(berat_kg: float) : None
+    + cek_sisa_kapasitas() : float
+    + bisa_memuat(paket: Paket) : bool
+    + get_jenis() : str
+    + to_dict() : dict
+  }
+  class MotorKurir {
+    + {static} KAPASITAS_DEFAULT_KG : float = 20
+    --
+    + hitung_biaya_operasional(km: float) : float
+    + bisa_angkut_fragile() : bool  «False»
+  }
+  class MobilBox {
+    + {static} KAPASITAS_DEFAULT_KG : float = 500
+    --
+    + hitung_biaya_operasional(km: float) : float
+    + bisa_angkut_fragile() : bool  «True»
+  }
+  class TrukKargo {
+    + {static} KAPASITAS_DEFAULT_KG : float = 2500
+    + {static} BIAYA_TOL : float = 20000
+    --
+    + hitung_biaya_operasional(km: float) : float
+    + bisa_angkut_fragile() : bool  «True»
+  }
+}
+
+' ---- Penataan blok & hierarki Exception 2 baris x 3 kolom
+AplikasiCLI -[hidden]down- StrategiRute
+PenyimpananData -[hidden]right- LogistikError
+LogistikError <|-down- AutentikasiGagalError
+LogistikError <|-down- AksesDitolakError
+LogistikError <|-down- InputTidakValidError
+LogistikError <|-down- MuatanPenuhError
+LogistikError <|-down- ArmadaTidakSesuaiError
+LogistikError <|-down- RuteTidakDitemukanError
+AutentikasiGagalError -[hidden]down- MuatanPenuhError
+AksesDitolakError -[hidden]down- ArmadaTidakSesuaiError
+InputTidakValidError -[hidden]down- RuteTidakDitemukanError
+
+' ---- Pewarisan & realisasi domain + routing
+Pengguna <|-- AdminLogistik
+Pengguna <|-- Pelanggan
+Paket <|-- PaketReguler
+Paket <|-- PaketEkspres
+Paket <|-- PaketFragile
+Armada <|-- MotorKurir
+Armada <|-- MobilBox
+Armada <|-- TrukKargo
+StrategiRute <|.. DijkstraDasar
+DijkstraDasar <|-- DijkstraJarak
+DijkstraDasar <|-- DijkstraWaktu
+
+' ---- Komposisi
+ManajerLogistik "1" *-- "1" PetaLogistik : mengelola peta
+PetaLogistik "1" *-- "1..*" Lokasi : berisi
+PetaLogistik "1" *-- "0..*" Jalur : berisi
+Pengiriman "1" *-- "1" Paket : membawa
+Pengiriman "1" *-- "1" HasilRute : mencatat
+
+' ---- Agregasi
+ManajerLogistik "1" o-- "1..*" Pengguna : mengelola akun
+ManajerLogistik "1" o-- "1..*" Armada : mengoordinasi
+ManajerLogistik "1" o-- "0..*" Pengiriman : menyimpan
+Pengiriman "0..*" o-- "1" Armada : ditugaskan ke
+
+' ---- Asosiasi berarah
+AplikasiCLI "1" -right-> "1" ManajerLogistik : "  injeksi (DIP)  "
+ManajerLogistik "1" -right-> "1" PenyimpananData : "  delegasi I/O  "
+ManajerLogistik "1" -down-> "1" StrategiRute : menggunakan
+Pengiriman "0..*" -left-> "1" Pelanggan : pemilik
+Jalur "0..*" -down-> "2" Lokasi : asal/tujuan
+
+' ---- Ketergantungan & <<create>>
+StrategiRute ..> PetaLogistik : membaca
+StrategiRute ..> HasilRute : menghasilkan
+ManajerLogistik ..> LogistikError : <<raise>>
+PenyimpananData ..> Pengguna : <<create>>
+PenyimpananData ..> PetaLogistik : <<create>>
+PenyimpananData ..> Armada : <<create>>
+PenyimpananData ..> Pengiriman : <<create>>
+
+legend bottom right
+  <b>LEGENDA NOTASI UML & POLA DESAIN</b>
+  + public     # protected (atribut/method Python berawalan satu underscore, mis. _password)
+  <i>italic</i> = method abstrak (@abstractmethod)     <u>garis bawah</u> = atribut/method kelas (@staticmethod / @classmethod)
+  «template method» = kerangka algoritma Dijkstra tetap di DijkstraDasar.cari_rute_terbaik()
+  «hook method» = langkah bobot abstrak (_hitung_bobot) yang di-override DijkstraJarak & DijkstraWaktu
+  «nilai» = hasil override / sifat khusus pada atribut atau subclass
+  ──▷ Pewarisan (Inheritance / ABC)     ┄┄▷ Realisasi Antarmuka (Implements)
+  ◆── Komposisi (Composition — kuat)     ◇── Agregasi (Aggregation — lemah)
+  ──> Asosiasi Berarah (Association)     ┄┄> Ketergantungan / «create» / «raise»
+endlegend
+@enduml

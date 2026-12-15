@@ -1,0 +1,4 @@
+id_pengguna,username,password,nama_lengkap,role,info_tambahan
+ADM-01,admin1,admin123,Sebastian M,AdminLogistik,KODE-ADM-01
+PLG-01,andi99,pelanggan123,Andi Pratama,Pelanggan,Jl. Sudirman No. 12 | 081234567890
+PLG-02,siti_r,rahasia456,Siti Rahma,Pelanggan,Jl. Gatot Subroto No. 5 | 082198765432

@@ -14,10 +14,39 @@
     "id_tujuan": "T1",
     "hasil_rute": {
       "strategi": "DijkstraWaktu",
-      "urutan_lokasi": ["G1", "H1", "T1"],
+      "urutan_lokasi": [
+        "G1",
+        "H1",
+        "T1"
+      ],
       "total_jarak_km": 11.5,
       "total_waktu_menit": 28.0
     },
     "total_ongkir": 72750.0
+  },
+  {
+    "id_pengiriman": "KRM-20261215-001",
+    "id_pelanggan": "PLG-03",
+    "waktu_buat": "2026-12-15T16:41:42",
+    "paket": {
+      "nomor_resi": "RESI-002",
+      "jenis_paket": "PaketFragile",
+      "berat_kg": 20.0,
+      "status": "Menunggu"
+    },
+    "id_armada": "ARM-02",
+    "id_asal": "G1",
+    "id_tujuan": "T2",
+    "hasil_rute": {
+      "strategi": "DijkstraJarak",
+      "urutan_lokasi": [
+        "G1",
+        "H1",
+        "T2"
+      ],
+      "total_jarak_km": 9.5,
+      "total_waktu_menit": 24.6
+    },
+    "total_ongkir": 100250.0
   }
 ]

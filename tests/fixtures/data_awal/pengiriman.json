@@ -1,0 +1,23 @@
+[
+  {
+    "id_pengiriman": "KRM-20261121-001",
+    "id_pelanggan": "PLG-01",
+    "waktu_buat": "2026-11-21T09:30:00",
+    "paket": {
+      "nomor_resi": "RESI-001",
+      "jenis_paket": "PaketFragile",
+      "berat_kg": 8.5,
+      "status": "Dalam Perjalanan"
+    },
+    "id_armada": "ARM-02",
+    "id_asal": "G1",
+    "id_tujuan": "T1",
+    "hasil_rute": {
+      "strategi": "DijkstraWaktu",
+      "urutan_lokasi": ["G1", "H1", "T1"],
+      "total_jarak_km": 11.5,
+      "total_waktu_menit": 28.0
+    },
+    "total_ongkir": 72750.0
+  }
+]

@@ -1,11 +1,13 @@
 """Transaksi pengiriman.
 
-Penanggung jawab: Nandhita.
+Penanggung jawab: Nandhita, sebastian
 """
+import math
+
 from exceptions import InputTidakValidError
 from models.armada import Armada
 from models.paket import Paket
-from routing.strategi_rute import HasilRute
+from routing.hasil_rute import HasilRute
 
 
 class Pengiriman:
@@ -13,7 +15,7 @@ class Pengiriman:
 
     def __init__(self, id_pengiriman: str, id_pelanggan: str, waktu_buat: str,
                  paket: Paket, armada: Armada, id_asal: str, id_tujuan: str,
-                 hasil_rute: HasilRute):
+                 hasil_rute: HasilRute, total_ongkir: float | None = None):
         self._id_pengiriman = id_pengiriman
         self._id_pelanggan = id_pelanggan
         self._waktu_buat = waktu_buat
@@ -22,7 +24,18 @@ class Pengiriman:
         self._id_asal = id_asal
         self._id_tujuan = id_tujuan
         self._hasil_rute = hasil_rute
-        self._total_ongkir = self.hitung_total_ongkir()
+        if total_ongkir is None:
+            self._total_ongkir = self.hitung_total_ongkir()
+        else:
+            if isinstance(total_ongkir, bool):
+                raise InputTidakValidError("Total ongkir harus berupa angka.")
+            try:
+                ongkir = float(total_ongkir)
+            except (TypeError, ValueError) as e:
+                raise InputTidakValidError("Total ongkir harus berupa angka.") from e
+            if not math.isfinite(ongkir) or ongkir < 0:
+                raise InputTidakValidError("Total ongkir harus bernilai hingga dan >= 0.")
+            self._total_ongkir = ongkir
 
     @property
     def id_pengiriman(self) -> str:
@@ -33,12 +46,24 @@ class Pengiriman:
         return self._id_pelanggan
 
     @property
+    def waktu_buat(self) -> str:
+        return self._waktu_buat
+
+    @property
     def paket(self) -> Paket:
         return self._paket
 
     @property
     def armada(self) -> Armada:
         return self._armada
+
+    @property
+    def id_asal(self) -> str:
+        return self._id_asal
+
+    @property
+    def id_tujuan(self) -> str:
+        return self._id_tujuan
 
     @property
     def hasil_rute(self) -> HasilRute:
@@ -48,10 +73,16 @@ class Pengiriman:
     def total_ongkir(self) -> float:
         return self._total_ongkir
 
+    @staticmethod
+    def hitung_ongkir(paket: Paket, armada: Armada, jarak_km: float) -> float:
+        """Rumus tunggal ongkir: biaya dasar paket + biaya operasional armada."""
+        if isinstance(jarak_km, bool) or not math.isfinite(float(jarak_km)) or float(jarak_km) < 0:
+            raise InputTidakValidError("Jarak perhitungan ongkir tidak valid.")
+        return paket.hitung_biaya_dasar() + armada.hitung_biaya_operasional(float(jarak_km))
+
     def hitung_total_ongkir(self) -> float:
-        """Polimorfik: biaya dasar paket + biaya operasional armada."""
-        return (self._paket.hitung_biaya_dasar()
-                + self._armada.hitung_biaya_operasional(self._hasil_rute.total_jarak_km))
+        """Polimorfik: memanggil rumus tunggal hitung_ongkir."""
+        return self.hitung_ongkir(self._paket, self._armada, self._hasil_rute.total_jarak_km)
 
     def perbarui_status(self, status_baru: str) -> None:
         if self.is_selesai():
