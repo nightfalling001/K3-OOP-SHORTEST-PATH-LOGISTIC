@@ -64,7 +64,7 @@ Pastikan menggunakan **Python 3.10+** (tanpa dependensi pustaka eksternal — mu
 3. Akun bawaan untuk pengujian (`data/pengguna.csv`):
    | Role | Username | Password |
    | :--- | :--- | :--- |
-   | **AdminLogistik** | `admin1` | `admin123` |
+   | **AdminLogistik** | `adminsebas` | `admin123` |
    | **Pelanggan** | `andi99` | `pelanggan123` |
    | **Pelanggan** | `siti_r` | `rahasia456` |
 
