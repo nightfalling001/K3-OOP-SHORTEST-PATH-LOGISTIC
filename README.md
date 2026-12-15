@@ -65,8 +65,8 @@ Pastikan menggunakan **Python 3.10+** (tanpa dependensi pustaka eksternal — mu
    | Role | Username | Password |
    | :--- | :--- | :--- |
    | **AdminLogistik** | `adminsebas` | `admin123` |
-   | **Pelanggan** | `andi99` | `pelanggan123` |
-   | **Pelanggan** | `siti_r` | `rahasia456` |
+   | **Pelanggan** | `anobel` | `pelanggan123` |
+   | **Pelanggan** | `nanan` | `rahasia456` |
 
 ---
 
