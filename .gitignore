@@ -1,0 +1,11 @@
+# Bytecode & cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# File sementara penulisan atomik
+*.tmp
+
+# Metadata sistem operasi
+.DS_Store
+Thumbs.db

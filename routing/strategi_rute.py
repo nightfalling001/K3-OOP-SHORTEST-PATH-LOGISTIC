@@ -12,50 +12,7 @@ from abc import ABC, abstractmethod
 
 from exceptions import InputTidakValidError, RuteTidakDitemukanError
 from routing.graf import Jalur, PetaLogistik
-
-
-class HasilRute:
-    """Value object hasil pencarian rute."""
-
-    def __init__(self, strategi: str, urutan_lokasi: list[str],
-                 total_jarak_km: float, total_waktu_menit: float):
-        self._strategi = strategi
-        self._urutan_lokasi = list(urutan_lokasi)
-        self._total_jarak_km = round(float(total_jarak_km), 2)
-        self._total_waktu_menit = round(float(total_waktu_menit), 2)
-
-    @property
-    def strategi(self) -> str:
-        return self._strategi
-
-    @property
-    def urutan_lokasi(self) -> list[str]:
-        return list(self._urutan_lokasi)
-
-    @property
-    def total_jarak_km(self) -> float:
-        return self._total_jarak_km
-
-    @property
-    def total_waktu_menit(self) -> float:
-        return self._total_waktu_menit
-
-    def tampilkan_lintasan(self) -> str:
-        return (f"{' -> '.join(self._urutan_lokasi)} | {self._total_jarak_km} km | "
-                f"{self._total_waktu_menit} menit ({self._strategi})")
-
-    def to_dict(self) -> dict:
-        return {
-            "strategi": self._strategi,
-            "urutan_lokasi": self.urutan_lokasi,
-            "total_jarak_km": self._total_jarak_km,
-            "total_waktu_menit": self._total_waktu_menit,
-        }
-
-    @staticmethod
-    def from_dict(data: dict) -> "HasilRute":
-        return HasilRute(data["strategi"], data["urutan_lokasi"],
-                         data["total_jarak_km"], data["total_waktu_menit"])
+from routing.hasil_rute import HasilRute
 
 
 class StrategiRute(ABC):
